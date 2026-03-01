@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NewGen — Find your people, wherever you land.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --white:    #ffffff;
+    --off:      #f7f6f2;
+    --border:   #e0e0e0;
+    --muted:    #6b6b6b;
+    --dark:     #222222;
+    --black:    #111111;
+    /* Revolut navy system */
+    --navy:     #0a0e1a;
+    --navy2:    #0f1525;
+    --navy3:    #151d33;
+    --blue:     #1a56ff;
+    --violet:   #7c3aed;
+    --grad:     linear-gradient(135deg, #1a56ff 0%, #7c3aed 100%);
+    --grad-text: linear-gradient(90deg, #4f8eff, #a78bfa);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; background: var(--white); color: var(--black); }
+  body { overflow-x: hidden; }
+
+  /* ── NAV (Airbnb) ── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-row1 {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 72px; max-width: 1400px; margin: 0 auto;
+  }
+  .logo {
+    font-size: 24px; font-weight: 800; letter-spacing: -1px; color: var(--black);
+  }
+  .logo-dot { color: var(--blue); }
+
+  /* Airbnb center search */
+  .nav-search {
+    display: flex; align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow .2s;
+  }
+  .nav-search:hover { box-shadow: 0 3px 16px rgba(0,0,0,0.14); }
+  .nav-search-seg {
+    padding: 10px 18px;
+    font-size: 13px; font-weight: 600; color: var(--black);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .nav-search-seg:last-of-type { border-right: none; color: var(--muted); font-weight: 400; }
+  .nav-search-btn {
+    background: var(--blue); border: none; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 50%; margin: 0 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: background .2s;
+  }
+  .nav-search-btn:hover { background: #0040cc; }
+  .nav-search-btn svg { width: 14px; height: 14px; stroke: white; fill: none; stroke-width: 2.5; }
+
+  .nav-right { display: flex; align-items: center; gap: 4px; }
+  .nav-pill {
+    font-size: 13px; font-weight: 600; color: var(--black);
+    padding: 10px 14px; border-radius: 22px; cursor: pointer;
+    transition: background .15s; white-space: nowrap;
+  }
+  .nav-pill:hover { background: var(--off); }
+  .nav-pill-cta {
+    font-size: 13px; font-weight: 700; color: var(--white);
+    background: var(--black); border: none; padding: 10px 18px;
+    border-radius: 22px; cursor: pointer; transition: opacity .15s;
+  }
+  .nav-pill-cta:hover { opacity: .8; }
+
+  /* ── CATEGORY STRIP (Airbnb) ── */
+  .cat-strip {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 72px; z-index: 200;
+  }
+  .cat-strip-inner {
+    display: flex; overflow-x: auto; scrollbar-width: none;
+    padding: 0 24px; max-width: 1400px; margin: 0 auto;
+    gap: 2px;
+  }
+  .cat-strip-inner::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 12px 18px; flex-shrink: 0;
+    border-bottom: 2px solid transparent; cursor: pointer;
+    transition: all .15s; opacity: 0.6;
+  }
+  .cat-btn:hover { opacity: 1; border-bottom-color: var(--border); }
+  .cat-btn.on { opacity: 1; border-bottom-color: var(--black); }
+  .cat-btn-icon { font-size: 24px; line-height: 1; }
+  .cat-btn-label { font-size: 11px; font-weight: 600; color: var(--black); letter-spacing: 0.1px; white-space: nowrap; }
+
+  /* ── HERO (full bleed, Airbnb-scale) ── */
+  .hero {
+    height: 90vh; min-height: 620px;
+    position: relative; display: flex; align-items: flex-end;
+    padding-bottom: 64px; margin-top: 72px;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=1800&q=80');
+    background-size: cover; background-position: center 40%;
+  }
+  .hero-gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.1) 55%, transparent 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 10;
+    width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 40px;
+    animation: fadeUp .7s ease both;
+  }
+  .hero-kicker {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.7);
+    margin-bottom: 16px;
+  }
+  .hero-h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 800; letter-spacing: -2.5px; line-height: .97;
+    color: var(--white); max-width: 640px; margin-bottom: 20px;
+  }
+  .hero-h1 i { font-style: italic; font-weight: 300; opacity: .75; }
+  .hero-sub {
+    font-size: 17px; font-weight: 400; color: rgba(255,255,255,0.75);
+    max-width: 420px; line-height: 1.6; margin-bottom: 36px;
+  }
+
+  /* Hero search (full Airbnb pill) */
+  .hero-search {
+    display: flex; align-items: stretch;
+    background: var(--white); border-radius: 16px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+    max-width: 700px; overflow: hidden;
+  }
+  .hs-field {
+    flex: 1; padding: 16px 20px; cursor: pointer;
+    border-right: 1px solid var(--border);
+    transition: background .15s; min-width: 0;
+  }
+  .hs-field:hover { background: var(--off); }
+  .hs-field:last-of-type { border-right: none; }
+  .hs-label { font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--black); margin-bottom: 3px; }
+  .hs-val { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hs-btn {
+    background: var(--blue); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 0 28px; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px; font-weight: 700; color: var(--white);
+    transition: background .15s; flex-shrink: 0;
+  }
+  .hs-btn:hover { background: #0040cc; }
+  .hs-btn svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2.5; }
+
+  /* ── LISTINGS (Airbnb grid) ── */
+  .section { padding: 40px 24px 80px; max-width: 1400px; margin: 0 auto; }
+  .section-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .section-title { font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
+  .section-sub { font-size: 14px; color: var(--muted); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 32px 20px;
+  }
+
+  /* Airbnb card */
+  .card { cursor: pointer; }
+  .card:hover .card-img-inner { transform: scale(1.03); }
+  .card-img {
+    border-radius: 14px; overflow: hidden;
+    aspect-ratio: 1 / 1; margin-bottom: 10px; position: relative;
+  }
+  .card-img-inner {
+    width: 100%; height: 100%;
+    background-size: cover; background-position: center;
+    transition: transform .35s ease;
+  }
+  .card-tag {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--white); font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: .2px;
+  }
+  .card-heart {
+    position: absolute; top: 10px; right: 10px;
+    background: none; border: none; font-size: 22px; cursor: pointer;
+    filter: drop-shadow(0 1px 4px rgba(0,0,0,.4)); transition: transform .15s;
+  }
+  .card-heart:hover { transform: scale(1.15); }
+  .card-row1 { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-name { font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+  .card-stars { font-size: 13px; font-weight: 600; color: var(--black); }
+  .card-loc { font-size: 13px; color: var(--muted); margin: 2px 0; }
+  .card-detail { font-size: 13px; color: var(--muted); }
+  .card-price { font-size: 14px; font-weight: 700; margin-top: 8px; }
+  .card-price b { font-weight: 700; }
+  .card-price span { font-weight: 400; color: var(--muted); }
+
+  /* ── REVOLUT DARK SECTION ── */
+  .rev {
+    background: var(--navy);
+    padding: 100px 40px;
+    overflow: hidden;
+    position: relative;
+  }
+  /* Revolut glow blobs */
+  .rev::before {
+    content: '';
+    position: absolute; top: -200px; right: -100px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(26,86,255,.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .rev::after {
+    content: '';
+    position: absolute; bottom: -200px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,58,237,.14) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .rev-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    position: relative; z-index: 2;
+  }
+  .rev-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: rgba(255,255,255,.45); margin-bottom: 24px;
+  }
+  .rev-tag::before {
+    content: ''; display: block;
+    width: 20px; height: 1px; background: rgba(255,255,255,.3);
+  }
+  .rev h2 {
+    font-size: clamp(36px, 4.5vw, 58px);
+    font-weight: 800; letter-spacing: -2.5px; line-height: .97;
+    color: var(--white); margin-bottom: 24px;
+  }
+  .rev h2 .grad-word {
+    background: var(--grad-text);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-style: italic; font-weight: 300;
+  }
+  .rev p {
+    font-size: 16px; font-weight: 300; line-height: 1.75;
+    color: rgba(255,255,255,.55); margin-bottom: 40px;
+  }
+  .rev-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--grad); border: none; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px; font-weight: 700; color: var(--white);
+    padding: 15px 28px; border-radius: 12px;
+    transition: opacity .15s, transform .15s;
+  }
+  .rev-btn:hover { opacity: .88; transform: translateY(-1px); }
+  .rev-btn svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2.5; }
+
+  /* Revolut stat cards */
+  .rev-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+  }
+  .rev-stat {
+    background: var(--navy2);
+    padding: 30px 28px;
+  }
+  .rev-stat:nth-child(1) { border-radius: 20px 4px 4px 4px; }
+  .rev-stat:nth-child(2) { border-radius: 4px 20px 4px 4px; }
+  .rev-stat:nth-child(3) { border-radius: 4px 4px 4px 20px; }
+  .rev-stat:nth-child(4) { border-radius: 4px 4px 20px 4px; }
+  .rev-stat-num {
+    font-size: 52px; font-weight: 800; letter-spacing: -3px; line-height: 1;
+    margin-bottom: 6px; color: var(--white);
+  }
+  .rev-stat-num .hi {
+    background: var(--grad-text);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .rev-stat-label { font-size: 12px; color: rgba(255,255,255,.35); line-height: 1.5; }
+
+  /* ── WAITLIST (Revolut-fintech register feel) ── */
+  .wait {
+    background: var(--navy); border-top: 1px solid rgba(255,255,255,.05);
+    padding: 100px 40px; text-align: center; position: relative; overflow: hidden;
+  }
+  .wait::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(26,86,255,.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .wait-inner { position: relative; z-index: 2; }
+  .wait h2 {
+    font-size: clamp(32px, 5vw, 60px); font-weight: 800;
+    letter-spacing: -2.5px; line-height: 1;
+    color: var(--white); margin-bottom: 16px;
+  }
+  .wait h2 .grad-word {
+    background: var(--grad-text);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; font-style: italic; font-weight: 300;
+  }
+  .wait p { font-size: 16px; font-weight: 300; color: rgba(255,255,255,.45); margin-bottom: 44px; }
+  .wait-form {
+    display: flex; gap: 0; max-width: 460px; margin: 0 auto;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px; overflow: hidden;
+  }
+  .wait-input {
+    flex: 1; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px; color: var(--white);
+    background: transparent; border: none; outline: none;
+    padding: 16px 20px;
+  }
+  .wait-input::placeholder { color: rgba(255,255,255,.3); }
+  .wait-submit {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px; font-weight: 700; color: var(--white);
+    background: var(--grad); border: none; padding: 16px 24px;
+    cursor: pointer; white-space: nowrap; transition: opacity .15s;
+  }
+  .wait-submit:hover { opacity: .85; }
+  .wait-note { font-size: 12px; color: rgba(255,255,255,.25); margin-top: 14px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy);
+    border-top: 1px solid rgba(255,255,255,.05);
+    padding: 48px 40px 32px;
+  }
+  .footer-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding-bottom: 40px; margin-bottom: 32px;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    max-width: 1400px; margin-left: auto; margin-right: auto;
+  }
+  .footer-logo { font-size: 20px; font-weight: 800; letter-spacing: -.8px; color: var(--white); }
+  .footer-tagline { font-size: 12px; color: rgba(255,255,255,.3); margin-top: 4px; }
+  .footer-links { display: flex; gap: 28px; }
+  .footer-link { font-size: 13px; color: rgba(255,255,255,.35); cursor: pointer; transition: color .15s; }
+  .footer-link:hover { color: rgba(255,255,255,.8); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,.18); }
+  .footer-cities { display: flex; gap: 16px; flex-wrap: wrap; }
+  .footer-city { font-size: 12px; color: rgba(255,255,255,.18); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .nav-search { display: none; }
+    .nav-row1 { padding: 0 16px; }
+    .cat-strip-inner { padding: 0 16px; }
+    .hero-content { padding: 0 24px; }
+    .hero-search { flex-direction: column; border-radius: 14px; }
+    .hs-field { border-right: none; border-bottom: 1px solid var(--border); }
+    .hs-field:last-of-type { border-bottom: none; }
+    .hs-btn { padding: 16px; justify-content: center; }
+    .section { padding: 32px 16px 60px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .rev { padding: 64px 24px; }
+    .rev-inner { grid-template-columns: 1fr; gap: 48px; }
+    .wait { padding: 64px 24px; }
+    .wait-form { flex-direction: column; }
+    .wait-submit { padding: 16px; }
+    footer { padding: 40px 16px 24px; }
+    .footer-top { flex-direction: column; gap: 24px; padding-bottom: 32px; margin-bottom: 24px; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav-row1">
+    <div class="logo">New<span class="logo-dot">·</span>Gen</div>
+    <div class="nav-search">
+      <div class="nav-search-seg">City</div>
+      <div class="nav-search-seg">Category</div>
+      <div class="nav-search-seg">Child's age</div>
+      <button class="nav-search-btn">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+    <div class="nav-right">
+      <span class="nav-pill">List your school</span>
+      <button class="nav-pill-cta" onclick="document.getElementById('waitlist-email').focus()">Get early access</button>
+    </div>
+  </div>
+</header>
+
+<!-- CATEGORY STRIP -->
+<div class="cat-strip">
+  <div class="cat-strip-inner">
+    <div class="cat-btn on"><span class="cat-btn-icon">🗺️</span><span class="cat-btn-label">All</span></div>
+    <div class="cat-btn"><span class="cat-btn-icon">🌲</span><span class="cat-btn-label">Forest Schools</span></div>
+    <div class="cat-btn"><span class="cat-btn-icon">🏫</span><span class="cat-btn-label">Alt Schools</span></div>
+    <div class="cat-btn"><span class="cat-btn-icon">👥</span><span class="cat-btn-label">Learning Pods</span></div>
+    <div class="cat-btn"><span class="cat-btn-icon">🌍</span><span class="cat-btn-label">World Hubs</span></div>
+    <div class="cat-btn"><span class="cat-btn-icon">🏕️</span><span class="cat-btn-label">Retreats</span></div>
+    <div class="cat-btn"><span class="cat-btn-icon">🎯</span><span class="cat-btn-label">Experiences</span></div>
+    <div class="cat-btn"><span class="cat-btn-icon">🤝</span><span class="cat-btn-label">Find Families</span></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-gradient"></div>
+  <div class="hero-content">
+    <div class="hero-kicker">Now building · Portugal first</div>
+    <h1>Find your <i>people,</i><br/>wherever you land.</h1>
+    <p class="hero-sub">Alternative schools, forest schools, pods, retreats — and families living the same way you do. All in one place.</p>
+    <div class="hero-search">
+      <div class="hs-field">
+        <div class="hs-label">Where</div>
+        <div class="hs-val">Lisbon, Sintra, Ericeira…</div>
+      </div>
+      <div class="hs-field">
+        <div class="hs-label">Category</div>
+        <div class="hs-val">Forest school, pod, hub…</div>
+      </div>
+      <div class="hs-field">
+        <div class="hs-label">Child's age</div>
+        <div class="hs-val">Add age range</div>
+      </div>
+      <button class="hs-btn">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- LISTINGS -->
+<main class="section">
+  <div class="section-hd">
+    <div class="section-title">Portugal — Coming soon</div>
+    <div class="section-sub">Lisbon · Sintra · Ericeira · Cascais</div>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-img">
+        <div class="card-img-inner" style="background-image:url('https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=700&q=80')"></div>
+        <div class="card-tag">Forest School</div>
+        <button class="card-heart">🤍</button>
+      </div>
+      <div class="card-row1"><div class="card-name">Escola da Natureza</div><div class="card-stars">★ 4.97</div></div>
+      <div class="card-loc">Sintra, Portugal</div>
+      <div class="card-detail">Ages 3–10 · Nature-based · EN & PT</div>
+      <div class="card-price"><b>From €350</b> <span>/ month</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">
+        <div class="card-img-inner" style="background-image:url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=700&q=80')"></div>
+        <div class="card-tag">Learning Pod</div>
+        <button class="card-heart">🤍</button>
+      </div>
+      <div class="card-row1"><div class="card-name">Ericeira Family Pod</div><div class="card-stars">★ 5.0</div></div>
+      <div class="card-loc">Ericeira, Portugal</div>
+      <div class="card-detail">Ages 6–12 · Project-based · Max 8 families</div>
+      <div class="card-price"><b>From €200</b> <span>/ month</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">
+        <div class="card-img-inner" style="background-image:url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=700&q=80')"></div>
+        <div class="card-tag">Worldschool Hub</div>
+        <button class="card-heart">🤍</button>
+      </div>
+      <div class="card-row1"><div class="card-name">Boundless Life Sintra</div><div class="card-stars">★ 4.94</div></div>
+      <div class="card-loc">Sintra, Portugal</div>
+      <div class="card-detail">Ages 1–12 · Finnish curriculum · 3-month cohorts</div>
+      <div class="card-price"><b>From €1,700</b> <span>/ month</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">
+        <div class="card-img-inner" style="background-image:url('https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=700&q=80')"></div>
+        <div class="card-tag">Alt School</div>
+        <button class="card-heart">🤍</button>
+      </div>
+      <div class="card-row1"><div class="card-name">Casa das Crianças</div><div class="card-stars">★ 4.89</div></div>
+      <div class="card-loc">Cascais, Portugal</div>
+      <div class="card-detail">Ages 3–14 · Montessori · EN & PT</div>
+      <div class="card-price"><b>From €600</b> <span>/ month</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">
+        <div class="card-img-inner" style="background-image:url('https://images.unsplash.com/photo-1470116945706-e6bf5d5a53ca?w=700&q=80')"></div>
+        <div class="card-tag">Retreat</div>
+        <button class="card-heart">🤍</button>
+      </div>
+      <div class="card-row1"><div class="card-name">Atlantic Family Retreat</div><div class="card-stars">★ 4.98</div></div>
+      <div class="card-loc">Ericeira, Portugal</div>
+      <div class="card-detail">All ages · Weekend & week programs</div>
+      <div class="card-price"><b>From €180</b> <span>/ person</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">
+        <div class="card-img-inner" style="background-image:url('https://images.unsplash.com/photo-1476234251651-f353703a034d?w=700&q=80')"></div>
+        <div class="card-tag">Experience</div>
+        <button class="card-heart">🤍</button>
+      </div>
+      <div class="card-row1"><div class="card-name">Ocean Science with Rui</div><div class="card-stars">★ 5.0</div></div>
+      <div class="card-loc">Cascais, Portugal</div>
+      <div class="card-detail">Ages 5–14 · Marine biology · Weekly</div>
+      <div class="card-price"><b>From €40</b> <span>/ session</span></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- REVOLUT DARK -->
+<section class="rev">
+  <div class="rev-inner">
+    <div>
+      <div class="rev-tag">Why NewGen</div>
+      <h2>The world is the<br/>classroom.<br/><span class="grad-word">Your tribe travels<br/>with you.</span></h2>
+      <p>Traditional school assumes you stay put. You don't. NewGen aggregates every alternative education option on earth — so you can arrive in any city and know exactly what's there for your family.</p>
+      <button class="rev-btn" onclick="document.getElementById('waitlist-email').focus()">
+        Join the waitlist
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+    <div class="rev-stats">
+      <div class="rev-stat">
+        <div class="rev-stat-num">4<span class="hi">+</span></div>
+        <div class="rev-stat-label">Portuguese cities<br/>at launch</div>
+      </div>
+      <div class="rev-stat">
+        <div class="rev-stat-num">20<span class="hi">+</span></div>
+        <div class="rev-stat-label">Listings indexed<br/>already</div>
+      </div>
+      <div class="rev-stat">
+        <div class="rev-stat-num">6</div>
+        <div class="rev-stat-label">Education<br/>categories</div>
+      </div>
+      <div class="rev-stat">
+        <div class="rev-stat-num">0<span class="hi">€</span></div>
+        <div class="rev-stat-label">Cost to browse<br/>forever</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section class="wait">
+  <div class="wait-inner">
+    <h2>Be first in.<br/><span class="grad-word">Portugal is just<br/>the start.</span></h2>
+    <p>We're building city by city. Get early access before we open to everyone.</p>
+    <div class="wait-form">
+      <input id="waitlist-email" class="wait-input" type="email" placeholder="your@email.com"/>
+      <button class="wait-submit" onclick="handleWaitlist()">Get early access →</button>
+    </div>
+    <p class="wait-note">No spam. Just the platform when it's ready.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">New·Gen</div>
+      <div class="footer-tagline">For families who refused the default.</div>
+    </div>
+    <div class="footer-links">
+      <span class="footer-link">About</span>
+      <span class="footer-link">Cities</span>
+      <span class="footer-link">For operators</span>
+      <span class="footer-link">Contact</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 NewGen. All rights reserved.</div>
+    <div class="footer-cities">
+      <span class="footer-city">🇵🇹 Lisbon</span>
+      <span class="footer-city">🇵🇹 Sintra</span>
+      <span class="footer-city">🇵🇹 Ericeira</span>
+      <span class="footer-city">🇵🇹 Cascais</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Category tabs
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+
+  // Heart toggle
+  document.querySelectorAll('.card-heart').forEach(h => {
+    h.addEventListener('click', e => {
+      e.stopPropagation();
+      h.textContent = h.textContent.trim() === '🤍' ? '❤️' : '🤍';
+    });
+  });
+
+  // Waitlist
+  function handleWaitlist() {
+    const input = document.getElementById('waitlist-email');
+    const btn = document.querySelector('.wait-submit');
+    if (input.value && input.value.includes('@')) {
+      btn.textContent = '✓ You\'re on the list';
+      btn.style.background = 'linear-gradient(135deg, #16a34a, #15803d)';
+      input.disabled = true;
+      btn.disabled = true;
+    }
+  }
+
+  document.getElementById('waitlist-email').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleWaitlist();
+  });
+</script>
+</body>
+</html>
